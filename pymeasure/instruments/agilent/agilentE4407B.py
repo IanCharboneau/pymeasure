@@ -262,9 +262,9 @@ class AgilentE4407B(Instrument):
         """ A floating point property that represents the resolution bandwidth
         in Hz. This property can be set.
         """,
-        set_process=lambda x: x.to(Hz).magnitude if hasattr(x, "units") else x,
-        validator=strict_discrete_set,
-        values=[10,30,100,200,300,1e3, 3e3, 9e3, 10e3, 30e3,100e3, 120e3, 300e3, 1e6, 3e6, 5e6],
+        # set_process=lambda x: x.to(Hz).magnitude if hasattr(x, "units") else x,
+        # validator=strict_discrete_set,
+        # values=[10,30,100,200,300,1e3, 3e3, 9e3, 10e3, 30e3,100e3, 120e3, 300e3, 1e6, 3e6, 5e6],
     )
     # rbw = resolution_bandwidth()
     video_bandwidth = Instrument.control(
@@ -273,9 +273,9 @@ class AgilentE4407B(Instrument):
         """ A floating point property that represents the video bandwidth
         in Hz. This property can be set.
         """,
-        set_process=lambda x: x.to(Hz).magnitude if hasattr(x, "units") else x,
-        validator=strict_discrete_set,
-        values=[1,3,10,30,100,300,1e3, 3e3, 10e3, 30e3,100e3, 300e3, 1e6, 3e6, 5e6]
+        # set_process=lambda x: x.to(Hz).magnitude if hasattr(x, "units") else x,
+        # validator=strict_discrete_set,
+        # values=[1,3,10,30,100,300,1e3, 3e3, 10e3, 30e3,100e3, 300e3, 1e6, 3e6, 5e6]
     )
     # vbw = video_bandwidth()
     resolution_bandwidth_auto = Instrument.control(
@@ -384,7 +384,7 @@ class AgilentE4407B(Instrument):
     )
 
     # Measurement commands
-    def QP_measurement(self, frequency:float, rbw = None, vbw= None, peak = None, points:int = 8001, span:float = 200e3, img= None, data = None):
+    def QP_measurement(self, frequency:float, rbw = None, vbw= None, peak = None, points:int = 8001, span:float = 200e3, img= None, data = None , annotate=True):
 
         self.center_frequency = frequency
         if rbw is not None:
@@ -412,9 +412,12 @@ class AgilentE4407B(Instrument):
         qpf = float(self.ask("calc:mark1:x?"))
         qpv = 20*np.log10(float(self.ask("calc:mark1:y?")))+120
 
+        # if annotate:
+        #     self.screen_annotation=f"Value={qpv} dBuV"
+
         if img is not None:
             with open(f"{img}_qp.gif", "wb") as f:
-                f.write(self.get_screen())
+                f.write(self.get_screen(f"Value={qpv} dBuV"))
 
         if data is not None:
             with open(f"{data}_QP.csv","wb") as f:
@@ -422,7 +425,9 @@ class AgilentE4407B(Instrument):
                 data["Frequency (Hz)"] = data["Frequency (Hz)"]/1e6
                 data.rename(columns={"Frequency (Hz)": "Frequency (MHz)"}, inplace=True)
                 data.to_csv(f, index=False)
-
+        
+        if annotate:
+            self.screen_annotation=""
 
         self.emi_detector_type = "OFF"
         return qpf, qpv
