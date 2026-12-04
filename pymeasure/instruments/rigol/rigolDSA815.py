@@ -132,16 +132,17 @@ class RigolDSA815(SCPIMixin, Instrument):
     trace3 = Instrument.ChannelCreator(TraceChannel, 3)
 
     
-
+    def max_points(self):
+        return 601
     start_frequency = Instrument.control(
         ":SENS:FREQ:STAR?",
         ":SENS:FREQ:STAR %g",
         """ A floating point property that represents the start frequency
         in Hz. This property can be set.
         """,
-        validator=strict_range,
-        values=[9000, 15*1e9],       
-        set_process=lambda v: v.to(Hz).magnitude if hasattr(v, "units") else v,
+        # validator=strict_range,
+        # values=[9000, 15*1e9],       
+        set_process=lambda v: (v.to("Hz").magnitude if hasattr(v, "magnitude") else v),
     )
     
     stop_frequency = Instrument.control(
@@ -150,9 +151,9 @@ class RigolDSA815(SCPIMixin, Instrument):
         """ A floating point property that represents the stop frequency
         in Hz. This property can be set.
         """,
-        set_process=lambda v: v.to(Hz).magnitude if hasattr(v, "units") else v,
-        validator=strict_range,
-        values=[9000, 15*1e9],
+        set_process=lambda v: (v.to("Hz").magnitude if hasattr(v, "magnitude") else v),
+        # validator=strict_range,
+        # values=[9000, 15*1e9],
         # get_process=lambda x: np.float32(re.search("[0-9]+\.[0-9]+", x).group())
         # * np.power(10, int(re.search("\+([0-9]{3}])", x).group())),
     )
@@ -170,9 +171,9 @@ class RigolDSA815(SCPIMixin, Instrument):
         """ A floating point property that represents the center frequency
         in Hz. This property can be set.
         """,
-        set_process=lambda x: x.to(Hz).magnitude if hasattr(x, "units") else x,
-        validator=strict_range,
-        values=[9000, 15*1e9],
+        set_process=lambda x: (x.to("Hz").magnitude if hasattr(x, "magnitude") else x),
+        # validator=strict_range,
+        # values=[9000, 15*1e9],
         # cast=int,
     )
 
@@ -394,6 +395,7 @@ class RigolDSA815(SCPIMixin, Instrument):
         """ A floating point property that represents the resolution bandwidth
         in Hz. This property can be set.
         """,
+        set_process=lambda v: (v.to("Hz").magnitude if hasattr(v, "magnitude") else v),
     )
 
     video_bandwidth = Instrument.control(
@@ -402,6 +404,7 @@ class RigolDSA815(SCPIMixin, Instrument):
         """ A floating point property that represents the video bandwidth
         in Hz. This property can be set.
         """,
+        set_process=lambda v: (v.to("Hz").magnitude if hasattr(v, "magnitude") else v),
     )
 
     ref_level = Instrument.control(

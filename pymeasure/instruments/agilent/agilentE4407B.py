@@ -102,6 +102,8 @@ class AgilentE4407B(Instrument):
     trace2 = Instrument.ChannelCreator(TraceChannel, 2)
     trace3 = Instrument.ChannelCreator(TraceChannel, 3)
 
+    def max_points(self):
+        return 8001
     start_frequency = Instrument.control(
         ":SENS:FREQ:STAR?",
         ":SENS:FREQ:STAR %g",

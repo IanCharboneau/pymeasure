@@ -110,7 +110,8 @@ class AgilentE4440A(SCPIMixin, Instrument):
     trace2 = Instrument.ChannelCreator(TraceChannel, 2)
     trace3 = Instrument.ChannelCreator(TraceChannel, 3)
 
-    
+    def max_points(self):
+        return 8001
 
     start_frequency = Instrument.control(
         ":SENS:FREQ:STAR?",
@@ -422,21 +423,51 @@ class AgilentE4440A(SCPIMixin, Instrument):
         sleep (0.2)
         return avgf, avgv
     
-    def PK_measurement(self, start:float, stop:float, rbw:float, vbw:float, points:int = 8001, dwell:float = 3, units = "DBUV", rf_lvl = 106.99):
-        self.emi_detector_type = "OFF"
-        self.measure_units = units
-        self.rf_level = rf_lvl
-        self.start_frequency = start
-        self.stop_frequency = stop
+    def PK_measurement(self, 
+                           rbw:float = None, 
+                           vbw:float = None, 
+                           frequency:float = None, 
+                           start:float = None, 
+                           stop:float = None, 
+                           span:float = None,
+                           ref_level:float = None,
+                           attenuation:float = None,
+                           points:int = 8001, 
+                           dwell:float = 3, 
+                           units = "DBUV", 
+                           rf_lvl = 106.99):
+        # self.emi_detector_type = "OFF"
+        if start is not None and stop is not None:
+            self.start_frequency = start
+            self.stop_frequency = stop
+        elif span is not None and frequency is not None:
+            self.center_frequency = frequency
+            self.span = span
+        else:
+            raise ValueError("Either start and stop frequencies or span and center frequency must be specified.")
+        if (frequency is not None and frequency < 30e6) or (start is not None and start < 30e6) or (stop is not None and stop < 30e6):
+            self.write("INP:COUP DC")
+        else:
+            self.write("INP:COUP AC")
+        if ref_level is not None:
+            self.ref_level = ref_level
+        if attenuation is not None:
+            self.attenuation = attenuation
+
         self.resolution_bandwidth = rbw
         self.video_bandwidth = vbw
         self.frequency_points = points
-        self.detector_type = "POS"
+        self.detector_type = "EPOS"
         sleep(0.5)
         self.trace1.clr_write()
         self.trace1.max_hold()
         sleep (dwell + 0.2)
         self.marker_peak(1)
+        pkf = float(self.ask("calc:mark1:x?"))
+        pkv = float(self.ask("calc:mark1:y?"))
+        sleep(0.2)
+        return pkf, pkv
+
 
 
 
